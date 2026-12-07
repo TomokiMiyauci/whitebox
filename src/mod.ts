@@ -10,12 +10,12 @@
  * @example
  * ```tsx
  * import { customElement, attr, reactive, effect, style } from "@whitebox/core";
- * import { template } from "@whitebox/react";
+ * import { view } from "@whitebox/react";
  * import css from "./style.css" with { type: "css" };
  *
  * @customElement("my-button")
- * @template(({ count, handleClick, label }) => (
- *   <button aria-label={label} onClick={handleClick}>
+ * @view(({ count, handleClick, label }) => (
+ *   <button aria-label={label} $onclick={handleClick}>
  *     {count}
  *   </button>
  * ))
