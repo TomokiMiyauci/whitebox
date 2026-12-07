@@ -23,16 +23,16 @@ npx jsr add @whitebox/core
 
 Choose a renderer(optional):
 
+### HTML JSX(recommended)
+
+```bash
+npx jsr add @whitebox/html-jsx
+```
+
 ### React
 
 ```bash
 npx jsr add @whitebox/react
-```
-
-### Preact
-
-```bash
-npx jsr add @whitebox/preact
 ```
 
 ## Usage
@@ -41,12 +41,12 @@ The following example defines a custom button with a reactive counter, a `label`
 
 ```tsx
 import { customElement, attr, reactive, effect, style } from "@whitebox/core";
-import { template } from "@whitebox/react";
+import { view } from "@whitebox/html-jsx";
 import css from "./style.css" with { type: "css" };
 
 @customElement("my-button")
-@template(({ count, handleClick, label }) => (
-  <button aria-label={label} onClick={handleClick}>
+@view(({ count, handleClick, label }) => (
+  <button aria-label={label} $onclick={handleClick}>
     {count}
   </button>
 ))
@@ -107,13 +107,15 @@ Signals can also be used within Whitebox components to drive reactive UI updates
 ```tsx
 import { customElement } from "@whitebox/core";
 import Signal from "@whitebox/core/signal";
-import { template } from "@whitebox/react";
+import { view } from "@whitebox/html-jsx";
 
 const theme = new Signal.State<"light" | "dark">("light");
 
 @customElement("theme-switch")
 @template(() => (
-  <button onClick={() => theme.set(theme.get() === "light" ? "dark" : "light")}>
+  <button
+    $onclick={() => theme.set(theme.get() === "light" ? "dark" : "light")}
+  >
     Theme: {theme.get()}
   </button>
 ))
