@@ -236,54 +236,56 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  * ```ts
  * @attr.apply
  * class MyButton extends HTMLElement {
- *   @attr
+ *   @attr()
  *   accessor label: string | null = null;
  * }
  * ```
  */
-export function attr<T extends HTMLElement>(
+export function attr<T extends HTMLElement>(): (
   target: ClassAccessorDecoratorTarget<T, string | null>,
   context: ClassAccessorDecoratorContext<T> & { readonly name: string },
-): ClassAccessorDecoratorResult<T, string | null> {
-  const { name, metadata } = context;
-  const { set } = target;
+) => ClassAccessorDecoratorResult<T, string | null> {
+  return (target, context) => {
+    const { name, metadata } = context;
+    const { set } = target;
 
-  assertMetadata(metadata);
+    assertMetadata(metadata);
 
-  const store = getOrInsertStore(metadata);
+    const store = getOrInsertStore(metadata);
 
-  store.add(name);
+    store.add(name);
 
-  context.addInitializer(function () {
-    if (!isProvided(metadata)) {
-      throw new Error(
-        `The @attr.apply decorator must be applied to the class containing the "${name}" accessor.`,
-      );
-    }
-  });
-
-  return {
-    set(value) {
-      set.call(this, value);
-
-      // Reflect property changes to the HTML attribute.
-      if (this.getAttribute(name) !== value) {
-        if (value === null) {
-          this.removeAttribute(name);
-        } else {
-          this.setAttribute(name, value);
-        }
-      }
-    },
-    init(value) {
-      if (value !== null) {
-        throw new TypeError(
-          `The "${name}" accessor decorated with @attr must be initialized with null.`,
+    context.addInitializer(function () {
+      if (!isProvided(metadata)) {
+        throw new Error(
+          `The @attr.apply decorator must be applied to the class containing the "${name}" accessor.`,
         );
       }
+    });
 
-      return value;
-    },
+    return {
+      set(value) {
+        set.call(this, value);
+
+        // Reflect property changes to the HTML attribute.
+        if (this.getAttribute(name) !== value) {
+          if (value === null) {
+            this.removeAttribute(name);
+          } else {
+            this.setAttribute(name, value);
+          }
+        }
+      },
+      init(value) {
+        if (value !== null) {
+          throw new TypeError(
+            `The "${name}" accessor decorated with @attr must be initialized with null.`,
+          );
+        }
+
+        return value;
+      },
+    };
   };
 }
 
@@ -342,7 +344,7 @@ export interface WebComponent {
  * ```ts
  * *@attr.apply*
  * class MyButton extends HTMLElement {
- *   @attr
+ *   @attr()
  *   accessor label: string | null = null;
  * }
  * ```

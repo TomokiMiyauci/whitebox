@@ -34,7 +34,7 @@
  *     console.log(this.count);
  *   }
  *
- *   @attr
+ *   @attr()
  *   @reactive
  *   accessor label: string | null = null;
  * }
