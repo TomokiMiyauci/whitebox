@@ -350,8 +350,8 @@ export interface WebComponent {
  * ```
  */
 function attrApplier<
-  T extends {
-    new (...args: any[]): HTMLElement & WebComponent;
+  T extends CustomElementConstructor & {
+    new (...args: any[]): WebComponent;
     readonly observedAttributes?: readonly string[];
   },
 >(target: T, context: ClassDecoratorContext): T {
