@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.4.2...v0.5.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* change @attr decorator to decorator factory ([#42](https://github.com/TomokiMiyauci/whitebox/issues/42))
+* add @attr.apply decorator and synchronize properties with observed html attributes ([#40](https://github.com/TomokiMiyauci/whitebox/issues/40))
+
+### Features
+
+* add [@attr](https://github.com/attr).apply decorator and synchronize properties with observed html attributes ([#40](https://github.com/TomokiMiyauci/whitebox/issues/40)) ([6c0e3d0](https://github.com/TomokiMiyauci/whitebox/commit/6c0e3d07829c7dbfa8d017eb78dea56fa83ac411))
+
+
+### Code Refactoring
+
+* change [@attr](https://github.com/attr) decorator to decorator factory ([#42](https://github.com/TomokiMiyauci/whitebox/issues/42)) ([0cf2e4d](https://github.com/TomokiMiyauci/whitebox/commit/0cf2e4de7b1ab518c2c87dccb0ea0e4d8befc0c3))
+
 ## [0.4.2](https://github.com/TomokiMiyauci/whitebox/compare/v0.4.1...v0.4.2) (2026-11-13)
 
 
