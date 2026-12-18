@@ -245,15 +245,17 @@ export function attr<T extends HTMLElement>(
   target: ClassAccessorDecoratorTarget<T, string | null>,
   context: ClassAccessorDecoratorContext<T> & { readonly name: string },
 ): ClassAccessorDecoratorResult<T, string | null> {
-  const { name } = context;
+  const { name, metadata } = context;
   const { set } = target;
 
-  const store = getOrInsertStore(context.metadata);
+  assertMetadata(metadata);
+
+  const store = getOrInsertStore(metadata);
 
   store.add(name);
 
   context.addInitializer(function () {
-    if (!isProvided(context.metadata)) {
+    if (!isProvided(metadata)) {
       throw new Error(
         `The @attr.apply decorator must be applied to the class containing the "${name}" accessor.`,
       );
@@ -351,10 +353,14 @@ function attrApplier<
     readonly observedAttributes?: readonly string[];
   },
 >(target: T, context: ClassDecoratorContext): T {
-  setProvided(context.metadata);
+  const { metadata } = context;
+
+  assertMetadata(metadata);
+
+  setProvided(metadata);
 
   const store = getStore(
-    context.metadata,
+    metadata,
     "@attr.apply requires at least one accessor decorated with @attr.",
   );
 
@@ -392,3 +398,12 @@ function attrApplier<
  * ```
  */
 attr.apply = attrApplier;
+
+/**
+ * @throws {Error} If decorator metadata is unavailable.
+ */
+function assertMetadata(
+  metadata: DecoratorMetadata,
+): asserts metadata is DecoratorMetadataObject {
+  if (!metadata) throw new Error("Decorator metadata is required.");
+}
