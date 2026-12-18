@@ -14,6 +14,7 @@
  * import css from "./style.css" with { type: "css" };
  *
  * @customElement("my-button")
+ * @attr.apply
  * @view(({ count, handleClick, label }) => (
  *   <button aria-label={label} $onclick={handleClick}>
  *     {count}

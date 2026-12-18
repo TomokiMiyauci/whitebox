@@ -467,305 +467,426 @@ describe("reactive", () => {
   });
 });
 
-class MockElement {
-  value: string | null;
+// class MockElement {
+//   value: string | null;
 
-  constructor(value: string | null = null) {
-    this.value = value;
-  }
+//   constructor(value: string | null = null) {
+//     this.value = value;
+//   }
 
-  #attributes = new Map<string, string>();
+//   #attributes = new Map<string, string>();
 
-  getAttribute(name: string): string | null {
-    return this.#attributes.get(name) ?? null;
-  }
+//   getAttribute(name: string): string | null {
+//     return this.#attributes.get(name) ?? null;
+//   }
 
-  setAttribute(name: string, value: string): void {
-    this.#attributes.set(name, value);
-  }
+//   setAttribute(name: string, value: string): void {
+//     this.#attributes.set(name, value);
+//   }
 
-  removeAttribute(name: string): void {
-    this.#attributes.delete(name);
-  }
+//   removeAttribute(name: string): void {
+//     this.#attributes.delete(name);
+//   }
 
-  hasAttribute(name: string): boolean {
-    return this.#attributes.has(name);
-  }
-}
+//   hasAttribute(name: string): boolean {
+//     return this.#attributes.has(name);
+//   }
+// }
 
-interface MockElement extends Element {}
+// interface MockElement extends Element {}
 
 describe("attr", () => {
-  class MockContext<
-    This = unknown,
-    Value = unknown,
-  > implements ClassAccessorDecoratorContext<This, Value> {
-    constructor(public name: string | symbol) {}
-  }
+  // class MockContext<
+  //   This = unknown,
+  //   Value = unknown,
+  // > implements ClassAccessorDecoratorContext<This, Value> {
+  //   constructor(public name: string | symbol) {}
+  // }
 
-  interface MockContext<
-    This = unknown,
-    Value = unknown,
-  > extends ClassAccessorDecoratorContext<This, Value> {}
+  // interface MockContext<
+  //   This = unknown,
+  //   Value = unknown,
+  // > extends ClassAccessorDecoratorContext<This, Value> {}
 
-  interface Instance extends Element {
-    value: string | null;
-  }
+  // interface Instance extends Element {
+  //   value: string | null;
+  // }
 
-  function createTarget(): ClassAccessorDecoratorTarget<
-    Instance,
-    string | null
-  > {
-    return {
-      get(): string | null {
-        return this.value;
-      },
-      set(value) {
-        this.value = value;
-      },
-    };
-  }
+  // function createTarget(): ClassAccessorDecoratorTarget<
+  //   Instance,
+  //   string | null
+  // > {
+  //   return {
+  //     get(): string | null {
+  //       return this.value;
+  //     },
+  //     set(value) {
+  //       this.value = value;
+  //     },
+  //   };
+  // }
 
-  const defaultValue = "default";
+  // const defaultValue = "default";
 
-  it("returns the default value when the attribute is absent", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("returns the default value when the attribute is absent", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    expect(result.get.call(element)).toBe(defaultValue);
-  });
+  //   expect(result.get.call(element)).toBe(defaultValue);
+  // });
 
-  it("returns the attribute value when the attribute is present", () => {
-    const target = createTarget();
-    const key = "label";
-    const result = attr(target, new MockContext(key));
-    const element = new MockElement(defaultValue);
+  // it("returns the attribute value when the attribute is present", () => {
+  //   const target = createTarget();
+  //   const key = "label";
+  //   const result = attr(target, new MockContext(key));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    element.setAttribute(key, "current");
+  //   result.init.call(element, element.value);
+  //   element.setAttribute(key, "current");
 
-    expect(result.get.call(element)).toBe("current");
-  });
+  //   expect(result.get.call(element)).toBe("current");
+  // });
 
-  it("reflects external attribute changes", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("reflects external attribute changes", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    element.setAttribute("label", "first");
-    expect(result.get.call(element)).toBe("first");
+  //   element.setAttribute("label", "first");
+  //   expect(result.get.call(element)).toBe("first");
 
-    element.setAttribute("label", "second");
-    expect(result.get.call(element)).toBe("second");
-  });
+  //   element.setAttribute("label", "second");
+  //   expect(result.get.call(element)).toBe("second");
+  // });
 
-  it("returns the default value when the attribute is externally removed", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("returns the default value when the attribute is externally removed", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    element.setAttribute("label", "current");
-    element.removeAttribute("label");
+  //   result.init.call(element, element.value);
+  //   element.setAttribute("label", "current");
+  //   element.removeAttribute("label");
 
-    expect(result.get.call(element)).toBe(defaultValue);
-  });
+  //   expect(result.get.call(element)).toBe(defaultValue);
+  // });
 
-  it("returns an empty string when the attribute is empty", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("returns an empty string when the attribute is empty", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    element.setAttribute("label", "");
+  //   result.init.call(element, element.value);
+  //   element.setAttribute("label", "");
 
-    expect(result.get.call(element)).toBe("");
-  });
+  //   expect(result.get.call(element)).toBe("");
+  // });
 
-  it("sets the corresponding attribute", () => {
-    const target = createTarget();
-    const key = "label";
-    const result = attr(target, new MockContext(key));
-    const element = new MockElement();
+  // it("sets the corresponding attribute", () => {
+  //   const target = createTarget();
+  //   const key = "label";
+  //   const result = attr(target, new MockContext(key));
+  //   const element = new MockElement();
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    const value = "current";
+  //   const value = "current";
 
-    result.set.call(element, value);
+  //   result.set.call(element, value);
 
-    expect(element.getAttribute(key)).toBe(value);
-  });
+  //   expect(element.getAttribute(key)).toBe(value);
+  // });
 
-  it("removes the attribute when set to null", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement();
+  // it("removes the attribute when set to null", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement();
 
-    result.init.call(element, element.value);
-    element.setAttribute("label", "current");
+  //   result.init.call(element, element.value);
+  //   element.setAttribute("label", "current");
 
-    result.set.call(element, null);
+  //   result.set.call(element, null);
 
-    expect(element.hasAttribute("label")).toBe(false);
-  });
+  //   expect(element.hasAttribute("label")).toBe(false);
+  // });
 
-  it("returns the default value after the attribute is removed", () => {
-    const target = createTarget();
-    const element = new MockElement(defaultValue);
-    const result = attr(target, new MockContext("label"));
+  // it("returns the default value after the attribute is removed", () => {
+  //   const target = createTarget();
+  //   const element = new MockElement(defaultValue);
+  //   const result = attr(target, new MockContext("label"));
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    result.set.call(element, "current");
-    expect(result.get.call(element)).toBe("current");
+  //   result.set.call(element, "current");
+  //   expect(result.get.call(element)).toBe("current");
 
-    result.set.call(element, null);
+  //   result.set.call(element, null);
 
-    expect(result.get.call(element)).toBe(defaultValue);
-  });
+  //   expect(result.get.call(element)).toBe(defaultValue);
+  // });
 
-  it("calls the original getter when the attribute is absent", () => {
-    const key = "label";
-    const target = createTarget();
-    const get = mock(target.get);
-    const result = attr({ ...target, get }, new MockContext(key));
-    const element = new MockElement();
+  // it("calls the original getter when the attribute is absent", () => {
+  //   const key = "label";
+  //   const target = createTarget();
+  //   const get = mock(target.get);
+  //   const result = attr({ ...target, get }, new MockContext(key));
+  //   const element = new MockElement();
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    expect(result.get.call(element)).toBe(null);
-    expect(element.hasAttribute(key)).toBeFalse();
-    expect(get).toHaveBeenCalledOnce();
-  });
+  //   expect(result.get.call(element)).toBe(null);
+  //   expect(element.hasAttribute(key)).toBeFalse();
+  //   expect(get).toHaveBeenCalledOnce();
+  // });
 
-  it("calls the original getter when the attribute is present", () => {
-    const key = "label";
-    const target = createTarget();
-    const get = mock(target.get);
-    const result = attr({ ...target, get }, new MockContext(key));
-    const element = new MockElement(defaultValue);
+  // it("calls the original getter when the attribute is present", () => {
+  //   const key = "label";
+  //   const target = createTarget();
+  //   const get = mock(target.get);
+  //   const result = attr({ ...target, get }, new MockContext(key));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    element.setAttribute(key, "current");
+  //   result.init.call(element, element.value);
+  //   element.setAttribute(key, "current");
 
-    expect(result.get.call(element)).toBe("current");
-    expect(get).toHaveBeenCalledOnce();
-  });
+  //   expect(result.get.call(element)).toBe("current");
+  //   expect(get).toHaveBeenCalledOnce();
+  // });
 
-  it("calls the original setter with the provided value", () => {
-    const target = createTarget();
-    const set = mock(target.set);
-    const result = attr({ ...target, set }, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("calls the original setter with the provided value", () => {
+  //   const target = createTarget();
+  //   const set = mock(target.set);
+  //   const result = attr({ ...target, set }, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    result.set.call(element, "current");
+  //   result.init.call(element, element.value);
+  //   result.set.call(element, "current");
 
-    expect(set).toHaveBeenCalledOnce();
-    expect(set).toHaveBeenCalledWith("current");
-  });
+  //   expect(set).toHaveBeenCalledOnce();
+  //   expect(set).toHaveBeenCalledWith("current");
+  // });
 
-  it("reflects the value returned by the original getter", () => {
-    const target = createTarget();
+  // it("reflects the value returned by the original getter", () => {
+  //   const target = createTarget();
 
-    const result = attr(
-      {
-        get: target.get,
-        set(value) {
-          this.value = value === null ? null : `label: ${value}`;
-        },
-      },
-      new MockContext("label"),
-    );
+  //   const result = attr(
+  //     {
+  //       get: target.get,
+  //       set(value) {
+  //         this.value = value === null ? null : `label: ${value}`;
+  //       },
+  //     },
+  //     new MockContext("label"),
+  //   );
 
-    const element = new MockElement(defaultValue);
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
-    result.set.call(element, "current");
+  //   result.init.call(element, element.value);
+  //   result.set.call(element, "current");
 
-    expect(element.getAttribute("label")).toBe("label: current");
-  });
+  //   expect(element.getAttribute("label")).toBe("label: current");
+  // });
 
-  it("returns the default value instead of the current accessor value", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("returns the default value instead of the current accessor value", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    element.value = "custom";
+  //   element.value = "custom";
 
-    expect(result.get.call(element)).toBe(defaultValue);
-  });
+  //   expect(result.get.call(element)).toBe(defaultValue);
+  // });
 
-  it("preserves the default value after multiple attribute updates", () => {
-    const target = createTarget();
-    const result = attr(target, new MockContext("label"));
-    const element = new MockElement(defaultValue);
+  // it("preserves the default value after multiple attribute updates", () => {
+  //   const target = createTarget();
+  //   const result = attr(target, new MockContext("label"));
+  //   const element = new MockElement(defaultValue);
 
-    result.init.call(element, element.value);
+  //   result.init.call(element, element.value);
 
-    result.set.call(element, "first");
-    result.set.call(element, "second");
+  //   result.set.call(element, "first");
+  //   result.set.call(element, "second");
 
-    expect(result.get.call(element)).toBe("second");
+  //   expect(result.get.call(element)).toBe("second");
 
-    result.set.call(element, null);
+  //   result.set.call(element, null);
 
-    expect(result.get.call(element)).toBe(defaultValue);
-  });
+  //   expect(result.get.call(element)).toBe(defaultValue);
+  // });
 
-  it("throws when the accessor name is a symbol", () => {
-    expect(() => attr(createTarget(), new MockContext(Symbol()))).toThrow(
-      TypeError,
-    );
-  });
+  // it("throws when the accessor name is a symbol", () => {
+  //   expect(() => attr(createTarget(), new MockContext(Symbol()))).toThrow(
+  //     TypeError,
+  //   );
+  // });
 
   describe("decorator", () => {
-    it("reflects the accessor to an attribute", () => {
-      class MyElement extends MockElement {
+    it("throws if the class is not decorated with attr.apply", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      class Test extends HTMLElement {
         @attr
-        accessor label: string | null = "default";
+        accessor label: string | null = null;
       }
+      customElements.define("my-test", Test);
 
-      const element = new MyElement();
-
-      expect(element.label).toBe("default");
-
-      element.label = "next";
-
-      expect(element.getAttribute("label")).toBe("next");
-      expect(element.label).toBe("next");
+      expect(() => new Test()).toThrow(
+        `The @attr.apply decorator must be applied to the class containing the "label" accessor.`,
+      );
     });
 
-    it("returns the default value after the attribute is removed", () => {
-      class MyElement extends MockElement {
+    it("throws if no property is decorated with attr", () => {
+      const {
+        window: { HTMLElement },
+      } = new JSDOM();
+
+      expect(() => {
+        @attr.apply
+        // @ts-ignore
+        class Test extends HTMLElement {
+          accessor label: string | null = null;
+        }
+      }).toThrow(
+        "@attr.apply requires at least one accessor decorated with @attr.",
+      );
+    });
+
+    it("throws if the initial value is not null", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.apply
+      class Test extends HTMLElement {
         @attr
-        accessor label: string | null = "default";
+        accessor label: string | null = "";
       }
+      customElements.define("my-test", Test);
 
-      const element = new MyElement();
+      expect(() => new Test()).toThrow(
+        'The "label" accessor decorated with @attr must be initialized with null.',
+      );
+    });
 
-      element.label = "current";
-      expect(element.label).toBe("current");
+    it("initializes the property with null", () => {
+      const {
+        window: { HTMLElement, customElements, document },
+      } = new JSDOM();
 
+      @attr.apply
+      class Test extends HTMLElement {
+        @attr
+        accessor label: string | null = null;
+      }
+      customElements.define("test-element", Test);
+
+      const element = document.createElement("test-element") as Test;
+
+      expect(element.label).toBe(null);
+    });
+
+    it("updates the property when the attr is set", () => {
+      const {
+        window: { HTMLElement, customElements, document },
+      } = new JSDOM();
+
+      @attr.apply
+      class Test extends HTMLElement {
+        @attr
+        accessor label: string | null = null;
+      }
+      customElements.define("test-element", Test);
+
+      const element = document.createElement("test-element") as Test;
+
+      element.setAttribute("label", "hello");
+
+      expect(element.label).toBe("hello");
+      expect(element.getAttribute("label")).toBe("hello");
+    });
+
+    it("reflects property changes to the attribute", () => {
+      const {
+        window: { HTMLElement, customElements, document },
+      } = new JSDOM();
+
+      @attr.apply
+      class Test extends HTMLElement {
+        @attr
+        accessor label: string | null = null;
+      }
+      customElements.define("test-element", Test);
+
+      const element = document.createElement("test-element") as Test;
+
+      element.label = "hello";
+
+      expect(element.label).toBe("hello");
+      expect(element.getAttribute("label")).toBe("hello");
+    });
+
+    it("removes the attribute when the property is set to null", () => {
+      const {
+        window: { HTMLElement, customElements, document },
+      } = new JSDOM();
+
+      @attr.apply
+      class Test extends HTMLElement {
+        @attr
+        accessor label: string | null = null;
+      }
+      customElements.define("test-element", Test);
+
+      const element = document.createElement("test-element") as Test;
+
+      element.label = "hello";
       element.label = null;
 
-      expect(element.hasAttribute("label")).toBe(false);
-      expect<string | null>(element.label).toBe("default");
+      expect(element.label).toBe(null);
+      expect(element.hasAttribute("label")).toBeFalse();
+    });
+
+    it("resets the property to null when the attribute is removed", () => {
+      const {
+        window: { HTMLElement, customElements, document },
+      } = new JSDOM();
+
+      @attr.apply
+      class Test extends HTMLElement {
+        @attr
+        accessor label: string | null = null;
+      }
+      customElements.define("test-element", Test);
+
+      const element = document.createElement("test-element") as Test;
+
+      element.label = "hello";
+      element.removeAttribute("label");
+
+      expect<string | null>(element.label).toBe(null);
+      expect(element.hasAttribute("label")).toBeFalse();
     });
 
     it("maintains independent default values across instances", () => {
-      class MyElement extends MockElement {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.apply
+      class MyElement extends HTMLElement {
         @attr
-        accessor label: string | null = "default";
+        accessor label: string | null = null;
       }
+      customElements.define("my-element", MyElement);
 
       const first = new MyElement();
       const second = new MyElement();
@@ -773,24 +894,30 @@ describe("attr", () => {
       first.label = "first";
 
       expect(first.label).toBe("first");
-      expect(second.label).toBe("default");
+      expect(second.label).toBe(null);
     });
 
     it("supports multiple accessors independently", () => {
-      class MyElement extends MockElement {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.apply
+      class MyElement extends HTMLElement {
         @attr
-        accessor label: string | null = "default label";
+        accessor label: string | null = null;
 
         @attr
-        accessor name: string | null = "default name";
+        accessor name: string | null = null;
       }
+      customElements.define("my-element", MyElement);
 
       const element = new MyElement();
 
       element.label = "next label";
 
       expect(element.label).toBe("next label");
-      expect(element.name).toBe("default name");
+      expect(element.name).toBe(null);
 
       expect(element.getAttribute("label")).toBe("next label");
       expect(element.getAttribute("name")).toBeNull();
@@ -799,23 +926,33 @@ describe("attr", () => {
 });
 
 describe("reactive + attr", () => {
-  class ReactiveAttrElement extends MockElement {
+  const {
+    window: { HTMLElement, customElements },
+  } = new JSDOM();
+
+  @attr.apply
+  class ReactiveAttrElement extends HTMLElement {
     @reactive
     @attr
-    accessor label: string | null = "default";
+    accessor label: string | null = null;
   }
 
-  class AttrReactiveElement extends MockElement {
+  customElements.define("reactive-attr-element", ReactiveAttrElement);
+
+  @attr.apply
+  class AttrReactiveElement extends HTMLElement {
     @attr
     @reactive
-    accessor label: string | null = "default";
+    accessor label: string | null = null;
   }
+
+  customElements.define("attr-reactive-element", AttrReactiveElement);
 
   describe("@reactive @attr", () => {
-    it("returns the default value when the attribute is absent", () => {
+    it("returns default null value", () => {
       const element = new ReactiveAttrElement();
 
-      expect(element.label).toBe("default");
+      expect(element.label).toBe(null);
     });
 
     it("returns the attribute value when present", () => {
@@ -841,14 +978,14 @@ describe("reactive + attr", () => {
       element.label = null;
 
       expect(element.hasAttribute("label")).toBe(false);
-      expect<string | null>(element.label).toBe("default");
+      expect(element.label).toBe(null);
     });
 
     it("tracks reads through the attr decorator", () => {
       const element = new ReactiveAttrElement();
       const computed = new Signal.Computed(() => element.label);
 
-      expect(computed.get()).toBe("default");
+      expect(computed.get()).toBe(null);
 
       element.label = "updated";
 
@@ -860,7 +997,7 @@ describe("reactive + attr", () => {
     it("returns the default value when the attribute is absent", () => {
       const element = new AttrReactiveElement();
 
-      expect(element.label).toBe("default");
+      expect(element.label).toBe(null);
     });
 
     it("returns the attribute value when present", () => {
@@ -886,14 +1023,14 @@ describe("reactive + attr", () => {
       element.label = null;
 
       expect(element.hasAttribute("label")).toBe(false);
-      expect<string | null>(element.label).toBe("default");
+      expect(element.label).toBe(null);
     });
 
     it("tracks reads through the reactive decorator", () => {
       const element = new AttrReactiveElement();
       const computed = new Signal.Computed(() => element.label);
 
-      expect(computed.get()).toBe("default");
+      expect(computed.get()).toBe(null);
 
       element.label = "updated";
 

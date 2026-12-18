@@ -54,6 +54,7 @@ import css from "./style.css" with { type: "css" };
 @effect(function () {
   this.log();
 })
+@attr.apply
 class MyButton extends HTMLElement {
   @reactive
   accessor count = 0;

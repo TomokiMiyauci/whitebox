@@ -148,68 +148,6 @@ export function effect<C extends new (...args: any[]) => any>(
 }
 
 /**
- * Reflects a class accessor to an HTML attribute on an element.
- *
- * Reading the accessor returns the attribute value, or its
- * default value when the attribute is absent. Setting it updates
- * or removes the corresponding attribute.
- * @param target The class accessor decorator target.
- * @param context The class accessor decorator context.
- * @throws {TypeError} If the accessor name is not a string.
- * @example
- * ```ts
- * class MyButton extends HTMLElement {
- *   @attr
- *   accessor label: string | null = null;
- * }
- * ```
- */
-export function attr<T extends Element>(
-  target: ClassAccessorDecoratorTarget<T, string | null>,
-  context: ClassAccessorDecoratorContext<T, string | null>,
-): Required<ClassAccessorDecoratorResult<T, string | null>> {
-  const { get, set } = target;
-  const { name } = context;
-
-  if (typeof name !== "string")
-    throw new TypeError(
-      `The @attr decorator can only be applied to string-named accessors.`,
-    );
-
-  const defaultValue = new WeakMap<T, string | null>();
-
-  return {
-    get(): string | null {
-      // Preserve the original getter and any inner decorator behavior.
-      get.call(this);
-
-      return this.hasAttribute(name)
-        ? this.getAttribute(name)
-        : getOrThrow(defaultValue, this, InitError);
-    },
-    set(value: string | null): void {
-      // Preserve the original setter and any inner decorator behavior.
-      set.call(this, value);
-
-      // Read the accessor again to obtain the value after setter transformations.
-      const current = get.call(this);
-
-      if (current === null) {
-        this.removeAttribute(name);
-      } else {
-        this.setAttribute(name, current);
-      }
-    },
-    init(value) {
-      // Keep the initial value as the fallback when the attribute is absent.
-      defaultValue.set(this, value);
-
-      return value;
-    },
-  };
-}
-
-/**
  * Registers a class with the browser's custom element registry.
  *
  * @param name The custom element name.
@@ -284,4 +222,188 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
       }
     }
   };
+}
+
+/**
+ * Synchronizes a class accessor with an HTML attribute.
+ *
+ * The accessor must be initialized with `null`.
+ * Changes to the accessor are reflected to the corresponding HTML attribute.
+ *
+ * This decorator must be used together with {@link attr.apply}.
+ *
+ * @example
+ * ```ts
+ * @attr.apply
+ * class MyButton extends HTMLElement {
+ *   @attr
+ *   accessor label: string | null = null;
+ * }
+ * ```
+ */
+export function attr<T extends HTMLElement>(
+  target: ClassAccessorDecoratorTarget<T, string | null>,
+  context: ClassAccessorDecoratorContext<T> & { readonly name: string },
+): ClassAccessorDecoratorResult<T, string | null> {
+  const { name, metadata } = context;
+  const { set } = target;
+
+  assertMetadata(metadata);
+
+  const store = getOrInsertStore(metadata);
+
+  store.add(name);
+
+  context.addInitializer(function () {
+    if (!isProvided(metadata)) {
+      throw new Error(
+        `The @attr.apply decorator must be applied to the class containing the "${name}" accessor.`,
+      );
+    }
+  });
+
+  return {
+    set(value) {
+      set.call(this, value);
+
+      // Reflect property changes to the HTML attribute.
+      if (this.getAttribute(name) !== value) {
+        if (value === null) {
+          this.removeAttribute(name);
+        } else {
+          this.setAttribute(name, value);
+        }
+      }
+    },
+    init(value) {
+      if (value !== null) {
+        throw new TypeError(
+          `The "${name}" accessor decorated with @attr must be initialized with null.`,
+        );
+      }
+
+      return value;
+    },
+  };
+}
+
+const attrSymbol = Symbol("attr");
+const attrContainerSymbol = Symbol("attr.container");
+
+function getOrInsertStore(metadata: DecoratorMetadataObject): Set<string> {
+  if (attrSymbol in metadata) {
+    return metadata[attrSymbol] as Set<string>;
+  }
+
+  const store = new Set<string>();
+
+  metadata[attrSymbol] = store;
+
+  return store;
+}
+
+/**
+ * @throws {Error} If no attribute store exists in the metadata.
+ */
+function getStore(
+  metadata: DecoratorMetadataObject,
+  message: string,
+): ReadonlySet<string> {
+  if (attrSymbol in metadata) {
+    return metadata[attrSymbol] as Set<string>;
+  }
+
+  throw new Error(message);
+}
+
+function setProvided(metadata: DecoratorMetadataObject): void {
+  metadata[attrContainerSymbol] = true;
+}
+
+function isProvided(metadata: DecoratorMetadataObject): boolean {
+  return attrContainerSymbol in metadata;
+}
+
+export interface WebComponent {
+  attributeChangedCallback?(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ): void;
+}
+
+/**
+ * Enables attribute observation and property synchronization for
+ * accessors decorated with `@attr`.
+ *
+ * Existing observed attributes are preserved.
+ *
+ * @example
+ * ```ts
+ * *@attr.apply*
+ * class MyButton extends HTMLElement {
+ *   @attr
+ *   accessor label: string | null = null;
+ * }
+ * ```
+ */
+function attrApplier<
+  T extends {
+    new (...args: any[]): HTMLElement & WebComponent;
+    readonly observedAttributes?: readonly string[];
+  },
+>(target: T, context: ClassDecoratorContext): T {
+  const { metadata } = context;
+
+  assertMetadata(metadata);
+
+  setProvided(metadata);
+
+  const store = getStore(
+    metadata,
+    "@attr.apply requires at least one accessor decorated with @attr.",
+  );
+
+  const observedAttributes = new Set(store);
+
+  for (const attribute of target.observedAttributes ?? []) {
+    observedAttributes.add(attribute);
+  }
+
+  return class extends target {
+    static override observedAttributes = [...observedAttributes];
+
+    override attributeChangedCallback(
+      name: string,
+      oldValue: string | null,
+      newValue: string | null,
+    ): void {
+      super.attributeChangedCallback?.(name, oldValue, newValue);
+
+      if (store.has(name) && Reflect.get(this, name) !== newValue) {
+        Reflect.set(this, name, newValue);
+      }
+    }
+  };
+}
+
+/**
+ * Provides attribute observation and property synchronization
+ * for accessors decorated with `@attr`.
+ *
+ * @example
+ * ```ts
+ * @attr.apply
+ * class MyButton extends HTMLElement {}
+ * ```
+ */
+attr.apply = attrApplier;
+
+/**
+ * @throws {Error} If decorator metadata is unavailable.
+ */
+function assertMetadata(
+  metadata: DecoratorMetadata,
+): asserts metadata is DecoratorMetadataObject {
+  if (!metadata) throw new Error("Decorator metadata is required.");
 }
