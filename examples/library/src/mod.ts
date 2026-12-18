@@ -10,9 +10,10 @@ import styles from "./style.css" with { type: "css" };
 @customElement("my-button")
 @shadowHost
 @style(styles)
+@attr.apply
 class MyBytton extends HTMLElement {
   /** The button label. */
-  @attr
+  @attr()
   @reactive
   accessor label: string | null = null;
 }
