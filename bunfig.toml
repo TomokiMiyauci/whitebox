@@ -1,2 +1,7 @@
 [fmt]
 ignorePatterns = ["CHANGELOG.md", ".release-please-manifest.json"]
+
+[lint.rules]
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-namespace" = "off"
+"prefer-const" = "off"

@@ -751,7 +751,7 @@ describe("attr", () => {
 
       expect(() => {
         @attr.apply
-        // @ts-ignore
+        /* eslint-disable @typescript-eslint/no-unused-vars */
         class Test extends HTMLElement {
           accessor label: string | null = null;
         }
