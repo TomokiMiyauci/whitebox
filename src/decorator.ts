@@ -236,24 +236,26 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  * ```ts
  * @attr.apply
  * class MyButton extends HTMLElement {
- *   @attr()
+ *   @attr("label")
  *   accessor label: string | null = null;
  * }
  * ```
  */
-export function attr<T extends HTMLElement>(): (
+export function attr<T extends HTMLElement>(
+  name: Lowercase<string>,
+): (
   target: ClassAccessorDecoratorTarget<T, string | null>,
-  context: ClassAccessorDecoratorContext<T> & { readonly name: string },
+  context: ClassAccessorDecoratorContext<T>,
 ) => ClassAccessorDecoratorResult<T, string | null> {
   return (target, context) => {
-    const { name, metadata } = context;
+    const { metadata, name: propName } = context;
     const { set } = target;
 
     assertMetadata(metadata);
 
     const store = getOrInsertStore(metadata);
 
-    store.add(name);
+    store.set(name, propName);
 
     context.addInitializer(function () {
       if (!isProvided(metadata)) {
@@ -292,12 +294,14 @@ export function attr<T extends HTMLElement>(): (
 const attrSymbol = Symbol("attr");
 const attrContainerSymbol = Symbol("attr.container");
 
-function getOrInsertStore(metadata: DecoratorMetadataObject): Set<string> {
+function getOrInsertStore(
+  metadata: DecoratorMetadataObject,
+): Map<string, PropertyKey> {
   if (attrSymbol in metadata) {
-    return metadata[attrSymbol] as Set<string>;
+    return metadata[attrSymbol] as Map<string, PropertyKey>;
   }
 
-  const store = new Set<string>();
+  const store = new Map();
 
   metadata[attrSymbol] = store;
 
@@ -310,9 +314,9 @@ function getOrInsertStore(metadata: DecoratorMetadataObject): Set<string> {
 function getStore(
   metadata: DecoratorMetadataObject,
   message: string,
-): ReadonlySet<string> {
+): ReadonlyMap<string, PropertyKey> {
   if (attrSymbol in metadata) {
-    return metadata[attrSymbol] as Set<string>;
+    return metadata[attrSymbol] as Map<string, PropertyKey>;
   }
 
   throw new Error(message);
@@ -344,14 +348,14 @@ export interface WebComponent {
  * ```ts
  * *@attr.apply*
  * class MyButton extends HTMLElement {
- *   @attr()
+ *   @attr("label")
  *   accessor label: string | null = null;
  * }
  * ```
  */
 function attrApplier<
-  T extends {
-    new (...args: any[]): HTMLElement & WebComponent;
+  T extends CustomElementConstructor & {
+    new (...args: any[]): WebComponent;
     readonly observedAttributes?: readonly string[];
   },
 >(target: T, context: ClassDecoratorContext): T {
@@ -366,7 +370,7 @@ function attrApplier<
     "@attr.apply requires at least one accessor decorated with @attr.",
   );
 
-  const observedAttributes = new Set(store);
+  const observedAttributes = new Set(store.keys());
 
   for (const attribute of target.observedAttributes ?? []) {
     observedAttributes.add(attribute);
@@ -382,8 +386,12 @@ function attrApplier<
     ): void {
       super.attributeChangedCallback?.(name, oldValue, newValue);
 
-      if (store.has(name) && Reflect.get(this, name) !== newValue) {
-        Reflect.set(this, name, newValue);
+      const propName = store.get(name);
+
+      if (propName !== undefined) {
+        if (Reflect.get(this, propName) !== newValue) {
+          Reflect.set(this, propName, newValue);
+        }
       }
     }
   };

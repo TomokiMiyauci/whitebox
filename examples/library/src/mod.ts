@@ -15,7 +15,7 @@ import styles from "./style.css" with { type: "css" };
 @attr.apply
 class MyBytton extends HTMLElement {
   /** The button label. */
-  @attr()
+  @attr("label")
   @reactive
   accessor label: string | null = null;
 }
