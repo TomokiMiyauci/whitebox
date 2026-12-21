@@ -734,7 +734,7 @@ describe("attr", () => {
       } = new JSDOM();
 
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("my-test", Test);
@@ -768,7 +768,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = "";
       }
       customElements.define("my-test", Test);
@@ -785,7 +785,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("test-element", Test);
@@ -802,7 +802,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("test-element", Test);
@@ -822,7 +822,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("test-element", Test);
@@ -842,7 +842,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("test-element", Test);
@@ -863,7 +863,7 @@ describe("attr", () => {
 
       @attr.apply
       class Test extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("test-element", Test);
@@ -884,7 +884,7 @@ describe("attr", () => {
 
       @attr.apply
       class MyElement extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
       }
       customElements.define("my-element", MyElement);
@@ -905,10 +905,10 @@ describe("attr", () => {
 
       @attr.apply
       class MyElement extends HTMLElement {
-        @attr()
+        @attr("label")
         accessor label: string | null = null;
 
-        @attr()
+        @attr("name")
         accessor name: string | null = null;
       }
       customElements.define("my-element", MyElement);
@@ -923,6 +923,50 @@ describe("attr", () => {
       expect(element.getAttribute("label")).toBe("next label");
       expect(element.getAttribute("name")).toBeNull();
     });
+
+    it("synchronizes property changes from normalized HTML attributes", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.apply
+      class MyElement extends HTMLElement {
+        @attr("foobar")
+        accessor fooBar: string | null = null;
+      }
+      customElements.define("my-element", MyElement);
+
+      const element = new MyElement();
+
+      expect(element.fooBar).toBeNull();
+
+      element.setAttribute("fooBar", "first");
+
+      expect(element.getAttribute("fooBar")).toBe("first");
+      expect(element.fooBar).toBe("first");
+    });
+
+    it("reflects normalized property changes to HTML attributes", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.apply
+      class MyElement extends HTMLElement {
+        @attr("foobar")
+        accessor fooBar: string | null = null;
+      }
+      customElements.define("my-element", MyElement);
+
+      const element = new MyElement();
+
+      expect(element.fooBar).toBeNull();
+
+      element.fooBar = "first";
+
+      expect(element.getAttribute("fooBar")).toBe("first");
+      expect(element.fooBar).toBe("first");
+    });
   });
 });
 
@@ -934,7 +978,7 @@ describe("reactive + attr", () => {
   @attr.apply
   class ReactiveAttrElement extends HTMLElement {
     @reactive
-    @attr()
+    @attr("label")
     accessor label: string | null = null;
   }
 
@@ -942,7 +986,7 @@ describe("reactive + attr", () => {
 
   @attr.apply
   class AttrReactiveElement extends HTMLElement {
-    @attr()
+    @attr("label")
     @reactive
     accessor label: string | null = null;
   }
