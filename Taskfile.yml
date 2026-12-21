@@ -19,11 +19,18 @@ tasks:
       - bun check
     silent: true
 
+  check:lint:
+    desc: Check by linter
+    cmds:
+      - bun lint
+    silent: true
+
   check:
     desc: Check all
     cmds:
       - task: check:fmt
       - task: check:type
+      - task: check:lint
       - task: test
     silent: true
 
