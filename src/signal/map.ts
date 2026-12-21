@@ -9,9 +9,10 @@ export interface ReverseMap<K, V> {
   hasValue(value: V): boolean;
 }
 
-export class WeakBiMap<K extends object, V extends object>
-  implements WeakMap<K, V>, ReverseMap<K, V>
-{
+export class WeakBiMap<
+  K extends object,
+  V extends object,
+> implements ReverseMap<K, V> {
   readonly #left: WeakMap<K, V>;
   readonly #right: WeakMap<V, K>;
 
