@@ -12,7 +12,7 @@ import styles from "./style.css" with { type: "css" };
 @customElement("my-button")
 @shadowHost
 @style(styles)
-@attr.apply
+@attr.define
 class MyBytton extends HTMLElement {
   /** The button label. */
   @attr("label")
