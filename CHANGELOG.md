@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.5.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.4.2...v0.5.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* replace @attr.apply with @attr.define in decorator ([#45](https://github.com/TomokiMiyauci/whitebox/issues/45))
+* require an explicit attribute name in attr decorator ([#43](https://github.com/TomokiMiyauci/whitebox/issues/43))
+* change @attr decorator to decorator factory ([#42](https://github.com/TomokiMiyauci/whitebox/issues/42))
+* add @attr.apply decorator and synchronize properties with observed html attributes ([#40](https://github.com/TomokiMiyauci/whitebox/issues/40))
+
+### Features
+
+* add [@attr](https://github.com/attr).apply decorator and synchronize properties with observed html attributes ([#40](https://github.com/TomokiMiyauci/whitebox/issues/40)) ([6c0e3d0](https://github.com/TomokiMiyauci/whitebox/commit/6c0e3d07829c7dbfa8d017eb78dea56fa83ac411))
+
+
+### Code Refactoring
+
+* change [@attr](https://github.com/attr) decorator to decorator factory ([#42](https://github.com/TomokiMiyauci/whitebox/issues/42)) ([0cf2e4d](https://github.com/TomokiMiyauci/whitebox/commit/0cf2e4de7b1ab518c2c87dccb0ea0e4d8befc0c3))
+* replace [@attr](https://github.com/attr).apply with [@attr](https://github.com/attr).define in decorator ([#45](https://github.com/TomokiMiyauci/whitebox/issues/45)) ([a9144ed](https://github.com/TomokiMiyauci/whitebox/commit/a9144ed837a411f86fd56a6b7175944c33aaf289))
+* require an explicit attribute name in attr decorator ([#43](https://github.com/TomokiMiyauci/whitebox/issues/43)) ([b88dcfa](https://github.com/TomokiMiyauci/whitebox/commit/b88dcfa2298de429c43ce7fa381053462af0ffee))
+
 ## [0.4.2](https://github.com/TomokiMiyauci/whitebox/compare/v0.4.1...v0.4.2) (2026-11-13)
 
 
