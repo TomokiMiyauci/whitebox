@@ -21,7 +21,9 @@
  *   </button>
  * ))
  * @style(css)
- * @effect((instance) => instance.log())
+ * @effect(function() {
+ *   this.log();
+ * })
  * class MyButton extends HTMLElement {
  *   @reactive
  *   accessor count = 0;
