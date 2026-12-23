@@ -234,7 +234,7 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  *
  * @example
  * ```ts
- * @attr.apply
+ * @attr.define
  * class MyButton extends HTMLElement {
  *   @attr("label")
  *   accessor label: string | null = null;
@@ -260,7 +260,7 @@ export function attr<T extends HTMLElement>(
     context.addInitializer(function () {
       if (!isProvided(metadata)) {
         throw new Error(
-          `The @attr.apply decorator must be applied to the class containing the "${name}" accessor.`,
+          `The @attr.define decorator must be applied to the class containing the "${name}" accessor.`,
         );
       }
     });
@@ -346,14 +346,14 @@ export interface WebComponent {
  *
  * @example
  * ```ts
- * *@attr.apply*
+ * *@attr.define*
  * class MyButton extends HTMLElement {
  *   @attr("label")
  *   accessor label: string | null = null;
  * }
  * ```
  */
-function attrApplier<
+function defineAttr<
   T extends CustomElementConstructor & {
     new (...args: any[]): WebComponent;
     readonly observedAttributes?: readonly string[];
@@ -367,7 +367,7 @@ function attrApplier<
 
   const store = getStore(
     metadata,
-    "@attr.apply requires at least one accessor decorated with @attr.",
+    "@attr.define requires at least one accessor decorated with @attr.",
   );
 
   const observedAttributes = new Set(store.keys());
@@ -403,11 +403,11 @@ function attrApplier<
  *
  * @example
  * ```ts
- * @attr.apply
+ * @attr.define
  * class MyButton extends HTMLElement {}
  * ```
  */
-attr.apply = attrApplier;
+attr.define = defineAttr;
 
 /**
  * @throws {Error} If decorator metadata is unavailable.
