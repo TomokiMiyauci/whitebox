@@ -74,10 +74,10 @@ class MyButton extends HTMLElement {
 ```
 
 - `@customElement` registers the class as a custom element.
-- `@template` declares its rendered UI using the selected renderer.
+- `@view` declares its rendered UI using the selected renderer.
 - `@style` applies a `CSSStyleSheet` to the shadow root when available, or to the document otherwise.
 - `@effect` runs a side effect that tracks and logs changes to count.
-- `@reactive` makes a property reactive, allowing changes to trigger dependent effects and template updates.
+- `@reactive` makes a property reactive, allowing changes to trigger dependent effects and view updates.
 - `@attr` exposes `label` as a custom element attribute.
 
 ### Signals
@@ -113,7 +113,7 @@ import { view } from "@whitebox/html-jsx";
 const theme = new Signal.State<"light" | "dark">("light");
 
 @customElement("theme-switch")
-@template(() => (
+@view(() => (
   <button
     $onclick={() => theme.set(theme.get() === "light" ? "dark" : "light")}
   >
@@ -123,7 +123,7 @@ const theme = new Signal.State<"light" | "dark">("light");
 class ThemeSwitch extends HTMLElement {}
 ```
 
-When the theme changes, the template updates automatically.
+When the theme changes, the view updates automatically.
 
 ## License
 
