@@ -241,9 +241,9 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  * }
  * ```
  */
-export function attr<T extends HTMLElement>(
+export function attr(
   name: Lowercase<string>,
-): (
+): <T extends HTMLElement>(
   target: ClassAccessorDecoratorTarget<T, string | null>,
   context: ClassAccessorDecoratorContext<T>,
 ) => ClassAccessorDecoratorResult<T, string | null> {
