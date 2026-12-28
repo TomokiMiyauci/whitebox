@@ -41,7 +41,7 @@ class InitError extends Error {
  * @example
  * ```ts
  * class Counter {
- *   @reactive
+ *   *@reactive*
  *   accessor count = 0;
  * }
  * ```
@@ -99,11 +99,11 @@ const registry = new FinalizationRegistry((effect: EffectController) => {
  * @returns A class decorator that runs and tracks the action.
  * @example
  * ```ts
- * @effect(function (onCleanup) {
+ * *@effect(function (onCleanup) {
  *   this.count
- * })
+ * })*
  * class Counter {
- *   @reactive
+ *   *@reactive*
  *   accessor count = 0;
  * }
  * ```
@@ -234,9 +234,9 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  *
  * @example
  * ```ts
- * @attr.define
+ * *@attr.define*
  * class MyButton extends HTMLElement {
- *   @attr("label")
+ *   *@attr("label")*
  *   accessor label: string | null = null;
  * }
  * ```
@@ -348,7 +348,7 @@ export interface WebComponent {
  * ```ts
  * *@attr.define*
  * class MyButton extends HTMLElement {
- *   @attr("label")
+ *   *@attr("label")*
  *   accessor label: string | null = null;
  * }
  * ```
@@ -403,7 +403,7 @@ function defineAttr<
  *
  * @example
  * ```ts
- * @attr.define
+ * *@attr.define*
  * class MyButton extends HTMLElement {}
  * ```
  */
