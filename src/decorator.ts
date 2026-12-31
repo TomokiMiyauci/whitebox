@@ -271,10 +271,16 @@ export function attr(
 
         // Reflect property changes to the HTML attribute.
         if (this.getAttribute(name) !== value) {
-          if (value === null) {
-            this.removeAttribute(name);
-          } else {
-            this.setAttribute(name, value);
+          try {
+            reflect(metadata, this);
+
+            if (value === null) {
+              this.removeAttribute(name);
+            } else {
+              this.setAttribute(name, value);
+            }
+          } finally {
+            unreflect(metadata, this);
           }
         }
       },
@@ -293,6 +299,7 @@ export function attr(
 
 const attrSymbol = Symbol("attr");
 const attrContainerSymbol = Symbol("attr.container");
+const attrReflecting = Symbol("attr.reflecting");
 
 function getOrInsertStore(
   metadata: DecoratorMetadataObject,
@@ -306,6 +313,39 @@ function getOrInsertStore(
   metadata[attrSymbol] = store;
 
   return store;
+}
+
+interface ReflectingSet extends WeakSet<object> {}
+
+function isReflecting(
+  metadata: DecoratorMetadataObject,
+  instance: object,
+): boolean {
+  if (attrReflecting in metadata) {
+    const map = metadata[attrReflecting] as ReflectingSet;
+
+    return map.has(instance);
+  }
+
+  return false;
+}
+
+function reflect(metadata: DecoratorMetadataObject, instance: object): void {
+  if (attrReflecting in metadata) {
+    const map = metadata[attrReflecting] as ReflectingSet;
+
+    map.add(instance);
+  } else {
+    metadata[attrReflecting] = new WeakSet([instance]);
+  }
+}
+
+function unreflect(metadata: DecoratorMetadataObject, instance: object): void {
+  if (attrReflecting in metadata) {
+    const map = metadata[attrReflecting] as ReflectingSet;
+
+    map.delete(instance);
+  }
 }
 
 /**
@@ -385,6 +425,8 @@ function defineAttr<
       newValue: string | null,
     ): void {
       super.attributeChangedCallback?.(name, oldValue, newValue);
+
+      if (isReflecting(metadata, this)) return;
 
       const propName = store.get(name);
 
