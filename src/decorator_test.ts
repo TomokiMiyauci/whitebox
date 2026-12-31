@@ -1,4 +1,4 @@
-import { describe, expect, mock, it, spyOn } from "bun:test";
+import { describe, expect, mock, it, spyOn, type Mock } from "bun:test";
 import { effect, reactive, attr, style } from "./decorator.ts";
 import Signal from "./signal/mod.ts";
 import { Effect } from "./effect.ts";
@@ -833,6 +833,40 @@ describe("attr", () => {
 
       expect(element.label).toBe("hello");
       expect(element.getAttribute("label")).toBe("hello");
+    });
+
+    it("should not invoke the setter via attributeChangedCallback when reflecting a property", () => {
+      function spyAccessor(fn: Mock<(...args: unknown[]) => unknown>) {
+        return (
+          target: ClassAccessorDecoratorTarget<unknown, unknown>,
+        ): ClassAccessorDecoratorResult<unknown, any> => ({
+          get: target.get,
+          set(value) {
+            fn();
+            target.set.call(this, value);
+          },
+        });
+      }
+
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      const setter = mock();
+
+      @attr.define
+      class Test extends HTMLElement {
+        @attr("label")
+        @spyAccessor(setter)
+        accessor label: string | null = null;
+      }
+      customElements.define("my-test", Test);
+
+      const element = new Test();
+
+      element.label = "";
+
+      expect(setter).toBeCalledTimes(1);
     });
 
     it("removes the attribute when the property is set to null", () => {
