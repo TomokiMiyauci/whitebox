@@ -56,9 +56,7 @@ jobs:
       - name: Test
         uses: devcontainers/ci@v0.3
         with:
-          runCmd: |
-            task apply-patch 
-            task test:coverage COVERAGE_DIR=coverage
+          runCmd: task test:coverage COVERAGE_DIR=coverage
 
       - name: Coverage report
         uses: scttnlsn/covrs@v0

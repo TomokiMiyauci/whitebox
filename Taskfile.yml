@@ -34,12 +34,6 @@ tasks:
       - task: test
     silent: true
 
-  apply-patch:
-    desc: Apply submodule's patch
-    cmds:
-      - git -C src/signal/signal_polyfill apply ../patches/signal_polyfill.patch
-    silent: true
-
   test:coverage:
     desc: Do test and generate coverage report
     vars:
