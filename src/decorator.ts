@@ -213,6 +213,11 @@ export function style(
  * Attaches an Shadow DOM to the element.
  *
  * @returns A class decorator that ensures the element has a shadow root.
+ * @example
+ * ```tsx
+ * *@shadowHost*
+ * class MyButton extends HTMLElement {}
+ * ```
  */
 export function shadowHost<T extends new (...args: any[]) => Element>(
   value: T,
