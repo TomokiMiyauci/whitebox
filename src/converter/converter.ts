@@ -26,14 +26,14 @@ export interface Converter<T> {
  *
  * An absent attribute is converted to `null`.
  */
-export const nullableStringConverter = {
+export const nullableStringConverter: Converter<string | null> = {
   toProperty(value) {
     return value;
   },
   toAttribute(value) {
     return value;
   },
-} satisfies Converter<string | null>;
+};
 
 /**
  * A converter that represents boolean values through attribute presence.
@@ -42,7 +42,7 @@ export const nullableStringConverter = {
  * A present attribute is converted to `true`, regardless of its value.
  * A `true` value is converted to an empty string, while `false` removes the attribute.
  */
-export const booleanConverter = {
+export const booleanConverter: Converter<boolean> = {
   toProperty(value) {
     if (value === null) return false;
 
@@ -53,7 +53,7 @@ export const booleanConverter = {
 
     return "";
   },
-} satisfies Converter<boolean>;
+};
 
 /**
  * A converter that converts between numeric and string representations.
@@ -61,7 +61,7 @@ export const booleanConverter = {
  * An absent attribute is converted to `null`.
  * Invalid numeric strings are converted to `NaN`.
  */
-export const nullableNumberConverter = {
+export const nullableNumberConverter: Converter<number | null> = {
   toProperty(value) {
     if (value === null) return null;
 
@@ -72,4 +72,4 @@ export const nullableNumberConverter = {
 
     return value.toString();
   },
-} satisfies Converter<number | null>;
+};
