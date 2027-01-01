@@ -1,6 +1,6 @@
 import { describe, expect, mock, it, spyOn, type Mock } from "bun:test";
 import { effect, reactive, attr, style } from "./decorator.ts";
-import Signal from "./signal/mod.ts";
+import { Signal } from "signal-polyfill";
 import { Effect } from "./effect.ts";
 import { booleanConverter, nullableNumberConverter } from "./converter/mod.ts";
 import { JSDOM } from "jsdom";
