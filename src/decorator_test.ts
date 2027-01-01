@@ -2,6 +2,7 @@ import { describe, expect, mock, it, spyOn, type Mock } from "bun:test";
 import { effect, reactive, attr, style } from "./decorator.ts";
 import Signal from "./signal/mod.ts";
 import { Effect } from "./effect.ts";
+import { booleanConverter, nullableNumberConverter } from "./converter/mod.ts";
 import { JSDOM } from "jsdom";
 
 const flush = () => Promise.resolve();
@@ -1000,6 +1001,80 @@ describe("attr", () => {
 
       expect(element.getAttribute("fooBar")).toBe("first");
       expect(element.fooBar).toBe("first");
+    });
+
+    it("converts attribute values to property values", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.define
+      class Test extends HTMLElement {
+        @attr("count", nullableNumberConverter)
+        accessor count: number | null = null;
+      }
+
+      customElements.define("converter-to-property", Test);
+
+      const element = new Test();
+
+      element.setAttribute("count", "42");
+
+      expect(element.count).toBe(42);
+    });
+
+    it("converts property values to attribute values", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.define
+      class Test extends HTMLElement {
+        @attr("count", nullableNumberConverter)
+        accessor count: number | null = null;
+      }
+
+      customElements.define("converter-to-attribute", Test);
+
+      const element = new Test();
+
+      element.count = 42;
+
+      expect(element.getAttribute("count")).toBe("42");
+    });
+
+    it("synchronizes boolean properties with attribute presence", () => {
+      const {
+        window: { HTMLElement, customElements },
+      } = new JSDOM();
+
+      @attr.define
+      class Test extends HTMLElement {
+        @attr("disabled", booleanConverter)
+        accessor disabled = false;
+      }
+
+      customElements.define("converter-boolean", Test);
+
+      const element = new Test();
+
+      expect(element.disabled).toBeFalse();
+
+      element.setAttribute("disabled", "");
+      expect(element.disabled).toBeTrue();
+
+      element.setAttribute("disabled", "false");
+      expect(element.disabled).toBeTrue();
+
+      element.disabled = false;
+
+      expect(element.disabled).toBeFalse();
+      expect(element.hasAttribute("disabled")).toBeFalse();
+
+      element.disabled = true;
+
+      expect(element.disabled).toBeTrue();
+      expect(element.getAttribute("disabled")).toBe("");
     });
   });
 });

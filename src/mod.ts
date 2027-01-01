@@ -53,3 +53,4 @@ export {
   shadowHost,
   type RegisterCleanup,
 } from "./decorator.ts";
+export { type Converter } from "./converter/converter.ts";
