@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.7.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.6.0...v0.7.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* change shadowHost to a decorator factory, accept shadow root init options ([#58](https://github.com/TomokiMiyauci/whitebox/issues/58))
+* remove signal polyfill ([#56](https://github.com/TomokiMiyauci/whitebox/issues/56))
+
+### Features
+
+* change shadowHost to a decorator factory, accept shadow root init options ([#58](https://github.com/TomokiMiyauci/whitebox/issues/58)) ([dc0536b](https://github.com/TomokiMiyauci/whitebox/commit/dc0536bec0626aded574223acd8e981fe3330712))
+
+
+### Code Refactoring
+
+* remove signal polyfill ([#56](https://github.com/TomokiMiyauci/whitebox/issues/56)) ([f23e481](https://github.com/TomokiMiyauci/whitebox/commit/f23e481c0e42d654e7caa1329499220ecc0b6007))
+
 ## [0.6.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.5.0...v0.6.0) (2027-01-01)
 
 
