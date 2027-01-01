@@ -125,6 +125,10 @@ class ThemeSwitch extends HTMLElement {}
 
 When the theme changes, the view updates automatically.
 
+## Documentation
+
+- [attr](./docs/attr.md)
+
 ## License
 
 [MIT](LICENSE)
