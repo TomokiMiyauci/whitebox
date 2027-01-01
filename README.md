@@ -127,7 +127,7 @@ When the theme changes, the view updates automatically.
 
 ## Documentation
 
-- [attr](./docs/attr.md)
+- [Attribute](./docs/attr.md)
 
 ## License
 
