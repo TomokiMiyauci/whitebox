@@ -1,4 +1,4 @@
-import Signal from "./signal/mod.ts";
+import { Signal } from "signal-polyfill";
 import { MicrotaskScheduler } from "./scheduler.ts";
 import { type EffectController, effect as doEffect } from "./effect.ts";
 import {

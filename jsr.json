@@ -2,7 +2,6 @@
   "name": "@whitebox/core",
   "exports": {
     ".": "./src/mod.ts",
-    "./signal": "./src/signal/mod.ts",
     "./converter": "./src/converter/mod.ts"
   },
   "version": "0.6.0"
