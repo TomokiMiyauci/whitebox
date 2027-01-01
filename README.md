@@ -18,6 +18,7 @@ Declarative Web Components toolkit.
 Install the core package:
 
 ```bash
+npm add signal-polyfill
 npx jsr add @whitebox/core
 ```
 
@@ -91,7 +92,7 @@ Signals are independent of the DOM, Web Components, and rendering frameworks. Th
 Create state with `Signal.State` and derive values with `Signal.Computed`.
 
 ```ts
-import Signal from "@whitebox/core/signal";
+import Signal from "signal-polyfill";
 
 const theme = new Signal.State<"light" | "dark">("light");
 const isDark = new Signal.Computed(() => theme.get() === "dark");
@@ -107,7 +108,7 @@ Signals can also be used within Whitebox components to drive reactive UI updates
 
 ```tsx
 import { customElement } from "@whitebox/core";
-import Signal from "@whitebox/core/signal";
+import Signal from "signal-polyfill";
 import { view } from "@whitebox/html-jsx";
 
 const theme = new Signal.State<"light" | "dark">("light");
