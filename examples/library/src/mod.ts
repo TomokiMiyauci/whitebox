@@ -10,7 +10,7 @@ import {
 import styles from "./style.css" with { type: "css" };
 
 @customElement("my-button")
-@shadowHost
+@shadowHost()
 @style(styles)
 @attr.define
 class MyBytton extends HTMLElement {

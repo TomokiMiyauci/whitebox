@@ -210,26 +210,29 @@ export function style(
 }
 
 /**
- * Attaches an Shadow DOM to the element.
+ * Creates a class decorator that attaches a Shadow DOM to the element.
  *
+ * @param init The options used to create the shadow root.
  * @returns A class decorator that ensures the element has a shadow root.
  * @example
  * ```tsx
- * *@shadowHost*
+ * *@shadowHost()*
  * class MyButton extends HTMLElement {}
  * ```
  */
-export function shadowHost<T extends new (...args: any[]) => Element>(
-  value: T,
-): T {
-  return class extends value {
-    constructor(...args: any[]) {
-      super(...args);
+export function shadowHost(
+  init: ShadowRootInit = { mode: "open" },
+): <T extends new (...args: any[]) => Element>(value: T) => T {
+  return (value) => {
+    return class extends value {
+      constructor(...args: any[]) {
+        super(...args);
 
-      if (!this.shadowRoot) {
-        this.attachShadow({ mode: "open" });
+        if (!this.shadowRoot) {
+          this.attachShadow(init);
+        }
       }
-    }
+    };
   };
 }
 
