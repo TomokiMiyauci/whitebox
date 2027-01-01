@@ -1,6 +1,10 @@
 import Signal from "./signal/mod.ts";
 import { MicrotaskScheduler } from "./scheduler.ts";
 import { type EffectController, effect as doEffect } from "./effect.ts";
+import {
+  type Converter,
+  nullableStringConverter,
+} from "./converter/converter.ts";
 
 /** Registers a cleanup callback for an effect. */
 export interface RegisterCleanup {
@@ -225,12 +229,42 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
 }
 
 /**
- * Synchronizes a class accessor with an HTML attribute.
+ * Synchronizes a class accessor with an HTML attribute using the specified converter.
  *
- * The accessor must be initialized with `null`.
  * Changes to the accessor are reflected to the corresponding HTML attribute.
  *
  * This decorator must be used together with {@link attr.apply}.
+ *
+ * @param name The HTML attribute name.
+ * @param converter The converter used to map between attribute and property values.
+ * @returns An accessor decorator.
+ *
+ * @example
+ * ```ts
+ * *@attr.define*
+ * class MyButton extends HTMLElement {
+ *   *@attr("disabled", booleanConverter)*
+ *   accessor disabled: boolean = false;
+ * }
+ * ```
+ */
+export function attr<T>(
+  name: Lowercase<string>,
+  converter: Converter<T>,
+): <U extends HTMLElement>(
+  target: ClassAccessorDecoratorTarget<U, T>,
+  context: ClassAccessorDecoratorContext<U>,
+) => ClassAccessorDecoratorResult<U, T>;
+/**
+ * Synchronizes a class accessor with an HTML attribute using the {@link nullableStringConverter}.
+ *
+ * Changes to the accessor are reflected to the corresponding HTML attribute.
+ *
+ * This decorator must be used together with {@link attr.apply}.
+ * The accessor must be initialized with `null`.
+ *
+ * @param name The HTML attribute name.
+ * @returns An accessor decorator.
  *
  * @example
  * ```ts
@@ -243,10 +277,17 @@ export function shadowHost<T extends new (...args: any[]) => Element>(
  */
 export function attr(
   name: Lowercase<string>,
-): <T extends HTMLElement>(
-  target: ClassAccessorDecoratorTarget<T, string | null>,
-  context: ClassAccessorDecoratorContext<T>,
-) => ClassAccessorDecoratorResult<T, string | null> {
+): <U extends HTMLElement>(
+  target: ClassAccessorDecoratorTarget<U, unknown>,
+  context: ClassAccessorDecoratorContext<U>,
+) => ClassAccessorDecoratorResult<U, string | null>;
+export function attr(
+  name: Lowercase<string>,
+  converter: Converter<unknown> = nullableStringConverter,
+): (
+  target: ClassAccessorDecoratorTarget<unknown, unknown>,
+  context: ClassAccessorDecoratorContext<unknown>,
+) => ClassAccessorDecoratorResult<HTMLElement, unknown> {
   return (target, context) => {
     const { metadata, name: propName } = context;
     const { set } = target;
@@ -255,7 +296,7 @@ export function attr(
 
     const store = getOrInsertStore(metadata);
 
-    store.set(name, propName);
+    store.set(name, [propName, converter]);
 
     context.addInitializer(function () {
       if (!isProvided(metadata)) {
@@ -269,15 +310,17 @@ export function attr(
       set(value) {
         set.call(this, value);
 
+        const converted = converter.toAttribute(value);
+
         // Reflect property changes to the HTML attribute.
-        if (this.getAttribute(name) !== value) {
+        if (this.getAttribute(name) !== converted) {
           try {
             reflect(metadata, this);
 
-            if (value === null) {
+            if (converted === null) {
               this.removeAttribute(name);
             } else {
-              this.setAttribute(name, value);
+              this.setAttribute(name, converted);
             }
           } finally {
             unreflect(metadata, this);
@@ -285,9 +328,11 @@ export function attr(
         }
       },
       init(value) {
-        if (value !== null) {
+        const init = converter.toProperty(null);
+
+        if (init !== value) {
           throw new TypeError(
-            `The "${name}" accessor decorated with @attr must be initialized with null.`,
+            `The "${String(propName)}" accessor decorated with @attr must be initialized with ${JSON.stringify(init)}.`,
           );
         }
 
@@ -303,9 +348,12 @@ const attrReflecting = Symbol("attr.reflecting");
 
 function getOrInsertStore(
   metadata: DecoratorMetadataObject,
-): Map<string, PropertyKey> {
+): Map<string, [PropertyKey, Converter<unknown>]> {
   if (attrSymbol in metadata) {
-    return metadata[attrSymbol] as Map<string, PropertyKey>;
+    return metadata[attrSymbol] as Map<
+      string,
+      [PropertyKey, Converter<unknown>]
+    >;
   }
 
   const store = new Map();
@@ -354,9 +402,12 @@ function unreflect(metadata: DecoratorMetadataObject, instance: object): void {
 function getStore(
   metadata: DecoratorMetadataObject,
   message: string,
-): ReadonlyMap<string, PropertyKey> {
+): ReadonlyMap<string, [PropertyKey, Converter<unknown>]> {
   if (attrSymbol in metadata) {
-    return metadata[attrSymbol] as Map<string, PropertyKey>;
+    return metadata[attrSymbol] as Map<
+      string,
+      [PropertyKey, Converter<unknown>]
+    >;
   }
 
   throw new Error(message);
@@ -428,11 +479,16 @@ function defineAttr<
 
       if (isReflecting(metadata, this)) return;
 
-      const propName = store.get(name);
+      const item = store.get(name);
 
-      if (propName !== undefined) {
-        if (Reflect.get(this, propName) !== newValue) {
-          Reflect.set(this, propName, newValue);
+      if (item !== undefined) {
+        const [propName, converter] = item;
+
+        const current = Reflect.get(this, propName);
+        const converted = converter.toProperty(newValue);
+
+        if (current !== converted) {
+          Reflect.set(this, propName, converted);
         }
       }
     }
