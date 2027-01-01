@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.5.0...v0.6.0) (2027-01-01)
+
+
+### ⚠ BREAKING CHANGES
+
+* change attr decorator generics position ([#49](https://github.com/TomokiMiyauci/whitebox/issues/49))
+
+### Features
+
+* enhance [@attr](https://github.com/attr) decorator to support custom converters for attribute-value synchronization ([#53](https://github.com/TomokiMiyauci/whitebox/issues/53)) ([66bc762](https://github.com/TomokiMiyauci/whitebox/commit/66bc762f365888bd515ffe0570c5aea0cd9c03ec))
+
+
+### Bug Fixes
+
+* prevent redundant setter invocation during attribute reflection ([#52](https://github.com/TomokiMiyauci/whitebox/issues/52)) ([cdd423b](https://github.com/TomokiMiyauci/whitebox/commit/cdd423b12ef713f0075c14e9be3db1a86397f333))
+
+
+### Code Refactoring
+
+* change attr decorator generics position ([#49](https://github.com/TomokiMiyauci/whitebox/issues/49)) ([6556551](https://github.com/TomokiMiyauci/whitebox/commit/65565518711eff2d9f5912af5978a7f67716843d))
+
 ## [0.5.0](https://github.com/TomokiMiyauci/whitebox/compare/v0.4.2...v0.5.0) (2026-12-23)
 
 ### ⚠ BREAKING CHANGES
