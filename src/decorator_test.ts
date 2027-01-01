@@ -1,5 +1,5 @@
 import { describe, expect, mock, it, spyOn, type Mock } from "bun:test";
-import { effect, reactive, attr, style } from "./decorator.ts";
+import { effect, reactive, attr, style, shadowHost } from "./decorator.ts";
 import { Signal } from "signal-polyfill";
 import { Effect } from "./effect.ts";
 import { booleanConverter, nullableNumberConverter } from "./converter/mod.ts";
@@ -1410,5 +1410,57 @@ describe("style", () => {
     document.body.append(element);
 
     expect(document.adoptedStyleSheets).toEqual([css, css2]);
+  });
+});
+
+describe("shadowHost", () => {
+  it("attaches an open shadow root by default", () => {
+    const {
+      window: { HTMLElement, customElements },
+    } = new JSDOM();
+
+    @shadowHost()
+    class MyElement extends HTMLElement {}
+
+    customElements.define("my-element", MyElement);
+
+    const element = new MyElement();
+
+    expect(element.shadowRoot).not.toBeNull();
+    expect(element.shadowRoot?.mode).toBe("open");
+  });
+
+  it("uses the specified ShadowRootInit", () => {
+    const {
+      window: { HTMLElement, customElements },
+    } = new JSDOM();
+
+    @shadowHost({ mode: "closed" })
+    class MyElement extends HTMLElement {}
+
+    customElements.define("my-element", MyElement);
+
+    const element = new MyElement();
+
+    expect(element.shadowRoot).toBeNull();
+  });
+
+  it("preserves the original class inheritance", () => {
+    const {
+      window: { HTMLElement, customElements },
+    } = new JSDOM();
+
+    class BaseElement extends HTMLElement {}
+
+    @shadowHost()
+    class MyElement extends BaseElement {}
+
+    customElements.define("my-element", MyElement);
+
+    const element = new MyElement();
+
+    expect(element).toBeInstanceOf(MyElement);
+    expect(element).toBeInstanceOf(BaseElement);
+    expect(element).toBeInstanceOf(HTMLElement);
   });
 });
